@@ -1,8 +1,10 @@
-import express from 'express';
+import express, { urlencoded } from 'express';
 import session from 'express-session';
 const app = express()
 app.set("view engine", "ejs");
 app.set("views", "views");
+
+app.use(express.urlencoded({extended: true}));
 
 const users = [
     {id: 1, name: "John", email: "john@gmail.com", password: "1234"},
@@ -16,12 +18,25 @@ app.use(session({
 }));
 
 app.get("/", (req, res) => {
-    res.render("dashboard");
+    res.render("dashboard", {users});
 });
 
 app.get("/login", (req, res) => {
     res.render("login");
 });
+
+app.post("/login", (req, res) => {
+    const {email, password} = req.body;
+    const user = user.find(
+        (user) => user.email === email && user.password === password
+    );
+    if(user) {
+        res.redirect("/");
+    }
+    else {
+        res.render("login");
+    }
+})
 
 app.listen(5000, () => {
     console.log("Server Started");
